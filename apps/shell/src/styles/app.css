@@ -532,6 +532,20 @@ button {
   padding-top: 0.5rem;
 }
 
+/* ---------- Selo de contato verificado ---------- */
+
+.badge-verified {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 /* ---------- Aviso de contato com o app aberto ---------- */
 
 .owner-alert {

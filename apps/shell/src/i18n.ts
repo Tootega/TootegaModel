@@ -29,6 +29,8 @@ const ptBR = {
   "inbox.title": "Contatos recebidos",
   "inbox.filterNew": "Novos",
   "inbox.filterAll": "Todos",
+  "inbox.verified": "✓ App",
+  "inbox.verifiedHint": "Enviado de dentro do app por usuário logado: nome e e-mail confirmados pela conta.",
   "inbox.empty": "Nenhum contato por aqui.",
   "inbox.more": "Carregar mais",
   "inbox.markRead": "Marcar como lido",

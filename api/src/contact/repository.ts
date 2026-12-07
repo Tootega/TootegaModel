@@ -85,13 +85,14 @@ interface ContactRow {
   locale: string | null;
   country: string | null;
   status: ContactStatus;
+  verified: number;
   notified_at: number | null;
   created_at: number;
   version: number;
 }
 
 const CONTACT_COLUMNS = `id, name, email, phone, company, interest, subject, message, preferred_channel,
-  source, locale, country, status, notified_at, created_at, version`;
+  source, locale, country, status, (user_id IS NOT NULL) AS verified, notified_at, created_at, version`;
 
 const toContact = (r: ContactRow): Contact => ({
   id: r.id,
@@ -107,6 +108,7 @@ const toContact = (r: ContactRow): Contact => ({
   locale: r.locale,
   country: r.country,
   status: r.status,
+  verified: r.verified === 1,
   notifiedAt: r.notified_at,
   createdAt: r.created_at,
   version: r.version,

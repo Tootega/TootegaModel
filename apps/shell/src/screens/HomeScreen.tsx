@@ -31,7 +31,7 @@ export function HomeScreen({ user }: { user: UserProfile | null }) {
   if (identity.content.homeUrl) {
     return (
       <>
-        <WebHome url={identity.content.homeUrl} />
+        <WebHome url={identity.content.homeUrl} user={user} />
         <AppMenu user={user} focus={focus} />
         {alerts}
       </>

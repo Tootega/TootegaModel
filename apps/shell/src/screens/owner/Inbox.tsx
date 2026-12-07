@@ -131,7 +131,14 @@ export function Inbox({ focusId }: { focusId: string | null }) {
                 aria-expanded={open}
                 onClick={() => setOpenId(open ? null : contact.id)}
               >
-                <span className="inbox__name">{contact.name}</span>
+                <span className="inbox__name">
+                    {contact.name}
+                    {contact.verified && (
+                      <span className="badge-verified" title={t("inbox.verifiedHint")}>
+                        {t("inbox.verified")}
+                      </span>
+                    )}
+                  </span>
                 <span className="inbox__topic">{contact.interest ?? contact.subject ?? contact.message}</span>
                 <span className="inbox__meta">
                   {dateFormat.format(contact.createdAt)} · {t(`status.${contact.status}` as TextKey)}

@@ -116,6 +116,32 @@ describe("POST /contact", () => {
     const row = await env.DB.prepare("SELECT user_id FROM contacts WHERE id = ?1").bind(res.json.id).first<{ user_id: string }>();
     expect(row?.user_id).toBe(USER_ID);
   });
+
+  it("logado: grava o e-mail verificado da conta, não o digitado, e marca como verificado", async () => {
+    const res = await call(
+      "POST",
+      "/contact",
+      { ...validContact, email: "falso@exemplo.com" },
+      { ...auth(userToken), "CF-Connecting-IP": "192.0.2.98" },
+    );
+    expect(res.status).toBe(201);
+    const row = await env.DB.prepare("SELECT email FROM contacts WHERE id = ?1").bind(res.json.id).first<{ email: string }>();
+    expect(row?.email).toBe("user@exemplo.com");
+
+    const inbox = await call("GET", "/owner/contacts?limit=50", undefined, auth(ownerToken));
+    const item = inbox.json.items.find((c: { id: string }) => c.id === res.json.id);
+    expect(item.verified).toBe(true);
+    expect(inbox.json.items.some((c: { verified: boolean }) => !c.verified)).toBe(true);
+  });
+
+  it("token inválido: aceita como visitante (sem vínculo nem verificação)", async () => {
+    const res = await call("POST", "/contact", validContact, { ...auth("token.invalido.x"), "CF-Connecting-IP": "192.0.2.97" });
+    expect(res.status).toBe(201);
+    const row = await env.DB.prepare("SELECT user_id, email FROM contacts WHERE id = ?1")
+      .bind(res.json.id)
+      .first<{ user_id: string | null; email: string }>();
+    expect(row).toEqual({ user_id: null, email: validContact.email });
+  });
 });
 
 describe("área do dono", () => {

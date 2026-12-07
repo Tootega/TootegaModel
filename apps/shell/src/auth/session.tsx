@@ -42,6 +42,8 @@ interface SessionApi {
   showLogin(): void;
   cancelLogin(): void;
   loginRequired: boolean;
+  /** Access token válido (renova se estiver perto de expirar). Uso restrito: ponte com a página web. */
+  accessToken(): Promise<string>;
   /** Cliente autenticado para telas e módulos: injeta token e renova sozinho. */
   request<T>(path: string, schema: z.ZodType<T> | null, options?: Omit<RequestOptions, "accessToken">): Promise<T>;
 }
@@ -124,11 +126,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   );
 
+  const accessToken = useCallback(async (): Promise<string> => {
+    const current = access.current;
+    return current && current.expiresAt - Date.now() > REFRESH_MARGIN_MS ? current.token : refresh();
+  }, [refresh]);
+
   const request = useCallback(
     async <T,>(path: string, schema: z.ZodType<T> | null, options: Omit<RequestOptions, "accessToken"> = {}) => {
-      const current = access.current;
-      const token =
-        current && current.expiresAt - Date.now() > REFRESH_MARGIN_MS ? current.token : await refresh();
+      const token = await accessToken();
       try {
         return await apiRequest(path, schema, { ...options, accessToken: token });
       } catch (error) {
@@ -141,7 +146,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [refresh, endLocally],
+    [accessToken, refresh, endLocally],
   );
 
   const signOut = useCallback(async () => {
@@ -161,11 +166,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut,
       retry: () => void restore(),
       request,
+      accessToken,
       showLogin: () => setState({ status: "signedOut" }),
       cancelLogin: () => setState(withoutSession()),
       loginRequired: LOGIN_REQUIRED,
     }),
-    [state, signIn, signOut, restore, request],
+    [state, signIn, signOut, restore, request, accessToken],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

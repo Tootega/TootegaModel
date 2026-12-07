@@ -67,6 +67,8 @@ export const Contact = z.object({
   locale: z.string().nullable(),
   country: z.string().nullable(),
   status: ContactStatus,
+  /** Enviado por usuário logado no app: nome e e-mail vêm da conta (e-mail verificado pelo provedor). */
+  verified: z.boolean(),
   notifiedAt: z.number().int().nullable(),
   createdAt: z.number().int(),
   version: z.number().int(),
