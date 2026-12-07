@@ -1,7 +1,10 @@
-# CloudFlareFreeApp
+# Tootega Models — app
 
-**Template** de app móvel (Android/iOS) em **Capacitor 8 + React + TypeScript** com back-end 100 % no
-**plano gratuito da Cloudflare**. Quem cria um app novo troca só a pasta `identity/`.
+App de produção da **Tootega Models** (Android/iOS) em **Capacitor 8 + React + TypeScript** com back-end
+100 % no **plano gratuito da Cloudflare** (API em `app.tootega.com.br`). Recebe o formulário de contato
+do site `models.tootega.com.br` e avisa o dono por push. Derivado do template
+`HermesSilva/CloudFlareFreeApp`; identidade em `identity/`. O telefone do dono existe **só** neste
+repositório (`identity/owner.json`), nunca no template.
 Estudo completo e fontes: `docs/estudo-01-pesquisa-stack.md`. Guia de uso: `README.md`.
 
 ## Regra nº 0 — repositório derivado do template

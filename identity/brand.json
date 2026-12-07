@@ -1,25 +1,25 @@
 {
   "colors": {
-    "primary": "#F38020",
+    "primary": "#9A5A3A",
     "onPrimary": "#FFFFFF",
     "light": {
-      "background": "#F7F7F8",
-      "surface": "#FFFFFF",
-      "text": "#14161A",
-      "textMuted": "#5C6370",
-      "border": "#E3E5E8"
+      "background": "#F5F0E8",
+      "surface": "#FBF8F3",
+      "text": "#16120E",
+      "textMuted": "#5F574D",
+      "border": "#E2DAD0"
     },
     "dark": {
-      "background": "#0E1013",
-      "surface": "#171A1F",
-      "text": "#F2F3F5",
-      "textMuted": "#9AA1AC",
-      "border": "#2A2F37"
+      "background": "#110F0D",
+      "surface": "#1D1915",
+      "text": "#F3EDE3",
+      "textMuted": "#A89F92",
+      "border": "#332D27"
     }
   },
   "splashBackground": {
-    "light": "#FFFFFF",
-    "dark": "#0E1013"
+    "light": "#F5F0E8",
+    "dark": "#110F0D"
   },
   "fontFamily": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
   "radius": "14px"

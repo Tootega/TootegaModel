@@ -1,11 +1,16 @@
-# CloudFlare Free App — template
+# Tootega Models — app
 
-Base pronta para criar apps **Android e iOS** com **Capacitor 8 + React + TypeScript**, back-end no
-**plano gratuito da Cloudflare** (Workers, D1, Static Assets) e build dos apps no **GitHub Actions**.
-Já vem com login **Google** e **Sign in with Apple**, sessão segura e telas de entrada.
+App **Android e iOS** da Tootega Models (modelos digitais criadas por IA), em **Capacitor 8 + React +
+TypeScript**, com back-end no **plano gratuito da Cloudflare** e build no **GitHub Actions**.
 
-Toda a identidade (nome, logo, cores, IDs, contas) fica em [`identity/`](identity/README.md):
-para criar um app novo, você troca esses arquivos — não o código.
+- API: `https://app.tootega.com.br` (Worker `tootega-app`, banco D1 `tootega-app-db`).
+- Recebe o **formulário de contato** do site [models.tootega.com.br](https://models.tootega.com.br) (no PC,
+  no celular e no app) e avisa o dono por push.
+- Login Google e Sign in with Apple; o dono vê e trata os contatos no app.
+
+Derivado do template [HermesSilva/CloudFlareFreeApp](https://github.com/HermesSilva/CloudFlareFreeApp).
+Toda a identidade (nome, logo, cores, IDs, contas) fica em [`identity/`](identity/README.md). As seções
+abaixo são o guia técnico herdado do template.
 
 ## O que já funciona
 

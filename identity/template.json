@@ -1,5 +1,5 @@
 {
-  "mode": "template",
+  "mode": "production",
   "templateRepository": "HermesSilva/CloudFlareFreeApp",
   "templateIdentity": {
     "name": "CloudFlare Free App",
@@ -8,5 +8,7 @@
     "urlScheme": "cloudflarefreeapp",
     "workerName": "cloudflare-free-app",
     "d1Name": "cloudflare-free-app-db"
-  }
+  },
+  "promotedAt": "2026-12-07",
+  "repository": "https://github.com/Tootega/TootegaModel.git"
 }

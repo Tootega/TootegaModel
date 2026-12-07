@@ -1,12 +1,12 @@
 {
-  "accountId": "",
-  "workerName": "cloudflare-free-app",
-  "workersDevSubdomain": "",
-  "customDomain": "",
+  "accountId": "0dd6aee072269a61be342884649181ab",
+  "workerName": "tootega-app",
+  "workersDevSubdomain": "hxpelo",
+  "customDomain": "app.tootega.com.br",
   "d1": {
-    "name": "cloudflare-free-app-db",
-    "id": ""
+    "name": "tootega-app-db",
+    "id": "4250f8eb-309d-4e39-99aa-078eb2a70acd"
   },
-  "extraAllowedOrigins": [],
+  "extraAllowedOrigins": ["https://models.tootega.com.br"],
   "compatibilityDate": "2026-12-01"
 }

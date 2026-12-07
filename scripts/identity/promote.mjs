@@ -43,10 +43,13 @@ export function findLeftovers() {
     } catch {
       continue;
     }
+    // Citar o repositório de origem (atribuição) é permitido: removido antes de procurar.
+    const origin = marker.templateRepository.toLowerCase();
     const lines = content.split("\n");
     lines.forEach((line, index) => {
+      const scanned = line.toLowerCase().replaceAll(origin, "");
       for (const needle of needles) {
-        if (line.toLowerCase().includes(needle.toLowerCase())) {
+        if (scanned.includes(needle.toLowerCase())) {
           hits.push({ file, line: index + 1, value: needle, text: line.trim().slice(0, 140) });
         }
       }

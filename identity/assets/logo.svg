@@ -1,9 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo">
-  <!-- Símbolo do app: branco sobre fundo transparente. O script compõe sobre a cor primária (brand.json).
-       Para trocar a marca: substitua este arquivo (quadrado, símbolo centralizado, ~75% da largura). -->
-  <g fill="#FFFFFF">
-    <rect x="64" y="232" width="384" height="160" rx="80"/>
-    <circle cx="272" cy="240" r="120"/>
-    <circle cx="168" cy="272" r="88"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tootega">
+  <!-- "T" de Instrument Serif Italic (SIL Open Font License), em contorno. Gerado a partir da marca do site. -->
+  <path fill="#F5F0E8" d="M138.85 440.32Q131.83 440.32 131.83 435.3Q131.83 430.29 139.86 428.78L160.92 425.27Q170.95 423.77 175.97 420.01Q180.98 416.25 182.99 405.71L252.71 104.78Q254.21 97.76 251.45 94.75Q248.69 91.74 239.16 91.74Q222.11 91.74 201.8 105.53Q181.49 119.33 165.44 156.94L157.41 176Q154.9 182.52 148.88 182.52Q141.86 182.52 144.37 174L169.45 83.22Q172.46 71.68 180.48 71.68Q185 71.68 187.75 73.44Q190.51 75.19 197.03 77.2Q203.55 79.2 219.6 79.2L331.45 79.2Q347.5 79.2 355.27 77.2Q363.05 75.19 366.81 73.44Q370.57 71.68 373.58 71.68Q382.11 71.68 379.6 83.22L363.55 174Q362.04 182.52 355.02 182.52Q348.5 182.52 349.51 176L350.51 163.46Q353.52 126.35 340.98 109.05Q328.44 91.74 305.87 91.74Q296.34 91.74 292.58 94.75Q288.82 97.76 287.31 104.78L217.6 405.71Q215.09 416.25 218.35 420.01Q221.61 423.77 231.14 425.27L254.71 428.78Q260.23 429.29 260.23 434.3Q260.23 440.32 252.2 440.32Z"/>
 </svg>
