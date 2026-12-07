@@ -57,6 +57,7 @@ exclusão de conta (obrigatória nas lojas — próxima etapa), módulos remotos
 
 | Skill | Quando |
 |---|---|
+| `preparar-ambiente` | Máquina nova, "instalar tudo", programa ausente (git, node, gh, keytool), logins GitHub/Cloudflare, clonar o fork |
 | `identidade-producao` | Fork/cópia do template, renomear o app, trocar identidade, promover a produção |
 | `d1-modelagem` | Criar/alterar tabelas, índices, migrations, schema Drizzle |
 | `d1-dml` | Qualquer consulta ou gravação no D1, endpoints, sync, cache |
