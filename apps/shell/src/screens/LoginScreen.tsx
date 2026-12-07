@@ -17,7 +17,7 @@ function errorText(error: unknown): TextKey {
 }
 
 export function LoginScreen({ notice }: { notice?: "sessionExpired" }) {
-  const { signIn } = useSession();
+  const { signIn, loginRequired, cancelLogin } = useSession();
   const [busy, setBusy] = useState<LoginProvider | null>(null);
   const [message, setMessage] = useState<TextKey | null>(notice === "sessionExpired" ? "error.sessionExpired" : null);
   const providers = availableProviders();
@@ -56,6 +56,11 @@ export function LoginScreen({ notice }: { notice?: "sessionExpired" }) {
         <p className="notice notice--error" role="alert" aria-live="assertive">
           {message ? t(message) : ""}
         </p>
+        {!loginRequired && (
+          <button type="button" className="button button--ghost" disabled={busy !== null} onClick={cancelLogin}>
+            {t("login.notNow")}
+          </button>
+        )}
       </section>
 
       <footer className="login__legal">{t("login.legal")}</footer>

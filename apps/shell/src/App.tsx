@@ -29,6 +29,8 @@ export function App() {
       );
     case "signedOut":
       return <LoginScreen notice={state.notice} />;
+    case "guest":
+      return <HomeScreen user={null} />;
     case "signedIn":
       return <HomeScreen user={state.user} />;
   }

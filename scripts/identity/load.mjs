@@ -48,6 +48,8 @@ const CloudflareSchema = z.object({
 });
 
 const AuthSchema = z.object({
+  /** false = o app abre direto (visitante); o login fica opcional (ex.: só o dono entra). */
+  loginRequired: z.boolean().default(true),
   google: z.object({ enabled: z.boolean(), webClientId: optionalText, iosClientId: optionalText }),
   apple: z.object({ enabled: z.boolean(), servicesId: optionalText }),
   session: z.object({

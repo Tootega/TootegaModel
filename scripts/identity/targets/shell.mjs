@@ -16,6 +16,7 @@ export function writeShellIdentity({ app, auth, push, derived }) {
     locale: app.locale,
     apiBaseUrl: derived.apiBaseUrl,
     auth: {
+      loginRequired: auth.loginRequired,
       google: {
         enabled: auth.google.enabled,
         webClientId: auth.google.webClientId,

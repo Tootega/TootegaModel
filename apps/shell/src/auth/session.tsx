@@ -5,14 +5,31 @@ import { clearRefreshToken, readRefreshToken, saveRefreshToken } from "./token-s
 import { signInWithApple, signInWithGoogle, signOutProviders } from "./social";
 import { disablePushForThisDevice } from "../push/push";
 import type { LoginProvider } from "../platform";
+import { identity } from "../generated/identity";
 import type { z } from "zod";
 
 /** Renova o access token quando faltar menos que isto para expirar. */
 const REFRESH_MARGIN_MS = 60_000;
 
+/** identity/auth.json › loginRequired: false = o app abre direto, sem exigir login. */
+const LOGIN_REQUIRED = identity.auth.loginRequired;
+
+type Notice = "sessionExpired";
+
+/** Estado sem sessão: tela de login (login obrigatório) ou visitante (login opcional). */
+const withoutSession = (notice?: Notice): SessionState =>
+  LOGIN_REQUIRED
+    ? notice
+      ? { status: "signedOut", notice }
+      : { status: "signedOut" }
+    : notice
+      ? { status: "guest", notice }
+      : { status: "guest" };
+
 export type SessionState =
   | { status: "loading" }
-  | { status: "signedOut"; notice?: "sessionExpired" }
+  | { status: "signedOut"; notice?: Notice }
+  | { status: "guest"; notice?: Notice }
   | { status: "offline" }
   | { status: "signedIn"; user: UserProfile };
 
@@ -21,6 +38,10 @@ interface SessionApi {
   signIn(provider: LoginProvider): Promise<void>;
   signOut(): Promise<void>;
   retry(): void;
+  /** Login opcional: abre a tela de login a partir do modo visitante (e volta com cancelLogin). */
+  showLogin(): void;
+  cancelLogin(): void;
+  loginRequired: boolean;
   /** Cliente autenticado para telas e módulos: injeta token e renova sozinho. */
   request<T>(path: string, schema: z.ZodType<T> | null, options?: Omit<RequestOptions, "accessToken">): Promise<T>;
 }
@@ -44,10 +65,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ status: "signedIn", user: session.user });
   }, []);
 
-  const endLocally = useCallback(async (notice?: "sessionExpired") => {
+  const endLocally = useCallback(async (notice?: Notice) => {
     access.current = null;
     await clearRefreshToken();
-    setState(notice ? { status: "signedOut", notice } : { status: "signedOut" });
+    setState(withoutSession(notice));
   }, []);
 
   /** Uma única renovação por vez: chamadas concorrentes aguardam a mesma promessa (evita falso "reuso"). */
@@ -69,14 +90,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const restore = useCallback(async () => {
     setState({ status: "loading" });
     if (!(await readRefreshToken())) {
-      setState({ status: "signedOut" });
+      setState(withoutSession());
       return;
     }
     try {
       await refresh();
     } catch (error) {
-      if (error instanceof ApiError && error.code === "network") setState({ status: "offline" });
-      else await endLocally("sessionExpired");
+      if (error instanceof ApiError && error.code === "network") {
+        // Login opcional: sem rede o app continua utilizável como visitante.
+        setState(LOGIN_REQUIRED ? { status: "offline" } : { status: "guest" });
+      } else await endLocally("sessionExpired");
     }
   }, [refresh, endLocally]);
 
@@ -132,7 +155,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [request, endLocally]);
 
   const value = useMemo<SessionApi>(
-    () => ({ state, signIn, signOut, retry: () => void restore(), request }),
+    () => ({
+      state,
+      signIn,
+      signOut,
+      retry: () => void restore(),
+      request,
+      showLogin: () => setState({ status: "signedOut" }),
+      cancelLogin: () => setState(withoutSession()),
+      loginRequired: LOGIN_REQUIRED,
+    }),
     [state, signIn, signOut, restore, request],
   );
 

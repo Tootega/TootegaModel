@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { UserProfile } from "@app/contracts";
 import { identity } from "../generated/identity";
 import { useSession } from "../auth/session";
+import { availableProviders } from "../platform";
+import { BrandMark } from "../components/BrandMark";
 import { t } from "../i18n";
 import { OwnerPanel } from "./owner/OwnerPanel";
 
@@ -15,46 +17,65 @@ function initials(user: UserProfile): string {
     .join("");
 }
 
-export function HomeScreen({ user }: { user: UserProfile }) {
-  const { signOut } = useSession();
+/** Tela inicial. `user = null` = visitante (identity/auth.json › loginRequired = false). */
+export function HomeScreen({ user }: { user: UserProfile | null }) {
+  const { signOut, showLogin } = useSession();
   const [leaving, setLeaving] = useState(false);
-  const firstName = user.name?.split(" ")[0];
+  // Visitante só vê "Entrar" se houver algum provedor configurado nesta plataforma.
+  const canSignIn = !user && availableProviders().length > 0;
 
   return (
     <div className="screen">
       <header className="topbar">
         <span className="topbar__title">{identity.shortName}</span>
-        <button
-          type="button"
-          className="button button--ghost"
-          disabled={leaving}
-          onClick={() => {
-            setLeaving(true);
-            void signOut();
-          }}
-        >
-          {t("home.signOut")}
-        </button>
+        {user && (
+          <button
+            type="button"
+            className="button button--ghost"
+            disabled={leaving}
+            onClick={() => {
+              setLeaving(true);
+              void signOut();
+            }}
+          >
+            {t("home.signOut")}
+          </button>
+        )}
+        {canSignIn && (
+          <button type="button" className="button button--ghost" onClick={showLogin}>
+            {t("home.signIn")}
+          </button>
+        )}
       </header>
 
       <main className="home">
-        <section className="card profile">
-          {user.avatarUrl ? (
-            <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" width={56} height={56} />
-          ) : (
-            <span className="avatar avatar--initials" aria-hidden="true">
-              {initials(user)}
-            </span>
-          )}
-          <div>
-            <h1 className="profile__greeting">
-              {firstName ? t("home.greeting", { name: firstName }) : t("home.greetingNoName")}
-            </h1>
-            {user.email && <p className="profile__email">{user.email}</p>}
-          </div>
-        </section>
-        <p className="home__intro">{t("home.intro")}</p>
-        {user.isOwner && <OwnerPanel />}
+        {user ? (
+          <section className="card profile">
+            {user.avatarUrl ? (
+              <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" width={56} height={56} />
+            ) : (
+              <span className="avatar avatar--initials" aria-hidden="true">
+                {initials(user)}
+              </span>
+            )}
+            <div>
+              <h1 className="profile__greeting">
+                {user.name ? t("home.greeting", { name: user.name.split(" ")[0]! }) : t("home.greetingNoName")}
+              </h1>
+              {user.email && <p className="profile__email">{user.email}</p>}
+            </div>
+          </section>
+        ) : (
+          <section className="card profile">
+            <BrandMark size={56} />
+            <div>
+              <h1 className="profile__greeting">{t("home.welcome")}</h1>
+              <p className="profile__email">{identity.name}</p>
+            </div>
+          </section>
+        )}
+        <p className="home__intro">{user ? t("home.intro") : t("home.guestIntro")}</p>
+        {user?.isOwner && <OwnerPanel />}
       </main>
     </div>
   );

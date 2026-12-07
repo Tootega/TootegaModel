@@ -47,6 +47,9 @@ fundo, superfície, texto e borda nos temas claro e escuro.
 - `extraAllowedOrigins` — origens web adicionais liberadas no CORS.
 
 ### auth.json
+- `loginRequired` — `true` (padrão): o app abre na tela de login. `false`: o app abre direto como
+  visitante; um botão "Entrar" discreto aparece se houver provedor configurado (ex.: para o dono
+  ver os contatos).
 - `google.webClientId` — Client OAuth "Aplicativo da Web" (Android e web usam este).
 - `google.iosClientId` — Client OAuth "iOS".
 - `apple.servicesId` — só se houver login Apple fora do iOS (web/Android).
