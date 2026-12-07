@@ -81,6 +81,11 @@ const ContactSchema = z.object({
   turnstileSiteKey: optionalText,
 });
 
+const ContentSchema = z.object({
+  /** Página web exibida como tela inicial do app (tela cheia). Vazio = tela inicial padrão. */
+  homeUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ })]).default(""),
+});
+
 const TemplateMarkerSchema = z.object({ mode: z.enum(["template", "production"]) }).loose();
 
 /** Arquivos de configuração do Firebase (fornecidos pelo console; ficam em identity/firebase/). */
@@ -117,6 +122,7 @@ export function loadIdentity() {
   const owner = readJson("owner.json", OwnerSchema);
   const push = readJson("push.json", PushSchema);
   const contact = readJson("contact.json", ContactSchema);
+  const content = readJson("content.json", ContentSchema);
   const { mode } = readJson("template.json", TemplateMarkerSchema);
 
   // Em produção o dono é obrigatório: sem ele ninguém recebe os contatos.
@@ -150,7 +156,7 @@ export function loadIdentity() {
     googleReversedClientId: googleReversedClientId(auth.google.iosClientId),
   };
 
-  return { app, brand, cloudflare, auth, stores, owner, push, contact, mode, derived };
+  return { app, brand, cloudflare, auth, stores, owner, push, contact, content, mode, derived };
 }
 
 /** Avisos de configuração incompleta (não bloqueiam o desenvolvimento local). */

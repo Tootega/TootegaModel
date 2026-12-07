@@ -7,7 +7,7 @@ import { writeGenerated } from "../write.mjs";
 const SHELL = join(ROOT, "apps", "shell");
 const HEADER = "// GERADO por `npm run configure` a partir de identity/*.json — não edite à mão.\n";
 
-export function writeShellIdentity({ app, auth, push, derived }) {
+export function writeShellIdentity({ app, auth, push, content, derived }) {
   const identity = {
     name: app.name,
     shortName: app.shortName,
@@ -25,9 +25,10 @@ export function writeShellIdentity({ app, auth, push, derived }) {
       apple: { enabled: auth.apple.enabled },
     },
     push: { enabled: push.enabled && Boolean(push.firebaseProjectId) },
+    content: { homeUrl: content.homeUrl },
   };
-  const content = `${HEADER}export const identity = ${JSON.stringify(identity, null, 2)} as const;\n`;
-  return writeGenerated(join(SHELL, "src", "generated", "identity.ts"), content);
+  const source = `${HEADER}export const identity = ${JSON.stringify(identity, null, 2)} as const;\n`;
+  return writeGenerated(join(SHELL, "src", "generated", "identity.ts"), source);
 }
 
 /** Configuração do Capacitor (JSON gerado: o CLI lê direto, sem transpilar TS). */
@@ -84,14 +85,15 @@ ${palette(brand.colors.dark).replaceAll("  --", "    --")}
 }
 
 /** Cabeçalhos HTTP da versão web (Workers Static Assets lê `_headers` na raiz do build). */
-function webHeaders({ derived }) {
+function webHeaders({ derived, content }) {
+  const homeOrigin = content.homeUrl ? new URL(content.homeUrl).origin : "";
   const csp = [
     "default-src 'self'",
     "script-src 'self' https://accounts.google.com/gsi/client",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data: https:",
     `connect-src 'self' ${derived.apiBaseUrl} https://accounts.google.com`.replace(/\s+/g, " ").trim(),
-    "frame-src https://accounts.google.com",
+    `frame-src https://accounts.google.com ${homeOrigin}`.trim(),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

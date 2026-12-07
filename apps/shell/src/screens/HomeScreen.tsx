@@ -6,6 +6,8 @@ import { availableProviders } from "../platform";
 import { BrandMark } from "../components/BrandMark";
 import { t } from "../i18n";
 import { OwnerPanel } from "./owner/OwnerPanel";
+import { WebHome } from "./WebHome";
+import { AppMenu } from "./AppMenu";
 
 function initials(user: UserProfile): string {
   const source = user.name ?? user.email ?? "?";
@@ -19,6 +21,19 @@ function initials(user: UserProfile): string {
 
 /** Tela inicial. `user = null` = visitante (identity/auth.json › loginRequired = false). */
 export function HomeScreen({ user }: { user: UserProfile | null }) {
+  // Página web configurada como tela inicial: ocupa a tela toda, com menu discreto por cima.
+  if (identity.content.homeUrl) {
+    return (
+      <>
+        <WebHome url={identity.content.homeUrl} />
+        <AppMenu user={user} />
+      </>
+    );
+  }
+  return <DefaultHome user={user} />;
+}
+
+function DefaultHome({ user }: { user: UserProfile | null }) {
   const { signOut, showLogin } = useSession();
   const [leaving, setLeaving] = useState(false);
   // Visitante só vê "Entrar" se houver algum provedor configurado nesta plataforma.

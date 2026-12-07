@@ -13,6 +13,7 @@ splash, Android e iOS). Arquivos gerados ficam fora do git.
 | `stores.json` | Team ID Apple, deployment target iOS, backup Android | Projetos nativos, assinatura iOS |
 | `owner.json` | Dono: nome, e-mails do login (papel de dono) e **telefone obrigatório em produção** (E.164) | Caixa de contatos, push, telefone inicial |
 | `push.json` | Push ligado/desligado e Project ID do Firebase | Envio FCM (API) e registro no app |
+| `content.json` | `homeUrl`: página web (https) exibida em tela cheia como tela inicial do app; vazio = tela padrão | Tela inicial do app |
 | `contact.json` | Limite de contatos por IP/hora e site key do Turnstile | Formulário de contato |
 | `firebase/google-services.json` | Config Firebase do app Android (console Firebase) | Projeto Android |
 | `firebase/GoogleService-Info.plist` | Config Firebase do app iOS (console Firebase) | Projeto iOS |
