@@ -1,0 +1,83 @@
+# Gera um APK para instalar direto no aparelho (sideload) — teste interno, sem passar pela Google Play.
+# Não publica nada: o APK fica como artefato do workflow por 14 dias.
+#
+# Assinatura:
+#   - Com os secrets ANDROID_KEYSTORE_* (os mesmos do Android Release) → APK release assinado com a
+#     chave de upload. SHA-1 fixo: é o que o Google Cloud exige no cliente OAuth Android (login Google).
+#   - Sem os secrets → APK debug (chave aleatória do runner; o login Google não funciona nele).
+name: Android APK (teste)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci
+      - run: npm run native:android -- --build-number "$BUILD_NUMBER"
+      # Cache do Gradle só depois de gerar o projeto (android/ não é versionado).
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Restaurar keystore de upload
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+
+      - name: APK release assinado
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: apps/shell/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --no-daemon --console=plain \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.keystore" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: APK debug (sem keystore)
+        if: env.HAS_KEYSTORE != 'true'
+        working-directory: apps/shell/android
+        run: ./gradlew assembleDebug --no-daemon --console=plain
+
+      - name: Remover keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
+
+      - name: Nomear o APK
+        id: apk
+        run: |
+          SLUG=$(node -p "require('./identity/app.json').slug")
+          VERSION=$(node -p "require('./identity/app.json').version")
+          KIND=$([ "$HAS_KEYSTORE" = "true" ] && echo release || echo debug)
+          SRC=$(ls apps/shell/android/app/build/outputs/apk/$KIND/*.apk | head -n 1)
+          NAME="$SLUG-$VERSION-$BUILD_NUMBER-$KIND.apk"
+          mkdir -p dist-apk && cp "$SRC" "dist-apk/$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "### APK: \`$NAME\` ($KIND)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: dist-apk/*.apk
+          retention-days: 14

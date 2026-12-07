@@ -84,6 +84,7 @@ keytool -genkeypair -v -keystore upload.keystore -alias upload -keyalg RSA -keys
 ### 6. Publicar
 - Push na `main` → **Deploy Cloudflare** (migrations + Worker + telas).
 - Tag `vX.Y.Z` → **Android Release** e **iOS Release**.
+- Manual → **Android APK (teste)**: APK para instalar direto no aparelho (artefato do workflow).
 
 ## Formulário de contato em um site
 
