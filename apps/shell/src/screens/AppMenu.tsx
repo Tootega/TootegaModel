@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { UserProfile } from "@app/contracts";
 import { useSession } from "../auth/session";
 import { availableProviders } from "../platform";
@@ -9,9 +9,13 @@ import { OwnerPanel } from "./owner/OwnerPanel";
  * Menu discreto sobre a página web (homeUrl): entrar, área do dono e sair.
  * Não aparece quando não há nada a oferecer (visitante sem provedor de login configurado).
  */
-export function AppMenu({ user }: { user: UserProfile | null }) {
+export function AppMenu({ user, focus }: { user: UserProfile | null; focus: { contactId: string } | null }) {
   const { signOut, showLogin } = useSession();
   const [open, setOpen] = useState(false);
+  // Toque num aviso de contato: abre a área do dono já no contato.
+  useEffect(() => {
+    if (focus) setOpen(true);
+  }, [focus]);
   const canSignIn = !user && availableProviders().length > 0;
   if (!user && !canSignIn) return null;
 
@@ -44,7 +48,7 @@ export function AppMenu({ user }: { user: UserProfile | null }) {
             )}
           </div>
           <div className="app-menu__content">
-            {user?.isOwner ? <OwnerPanel /> : user && <p className="muted">{user.email ?? user.name}</p>}
+            {user?.isOwner ? <OwnerPanel focusId={focus?.contactId ?? null} /> : user && <p className="muted">{user.email ?? user.name}</p>}
           </div>
         </div>
       )}

@@ -56,14 +56,50 @@ export function watchTokenRefresh(request: AuthedRequest): () => void {
   return () => void handle.then((h) => h.remove());
 }
 
-/** Toque numa notificação de contato: abre a caixa de entrada. */
+export interface ContactAlert {
+  contactId: string;
+  title: string;
+  body: string;
+}
+
+function contactIdOf(data: unknown): string | null {
+  const value = data as { type?: string; contactId?: string } | undefined;
+  return value?.type === "contact" && value.contactId ? value.contactId : null;
+}
+
+/** Toque numa notificação de contato (app fechado ou em segundo plano): abre a caixa de entrada. */
 export function onContactNotificationTap(open: (contactId: string) => void): () => void {
   if (!pushAvailable) return () => {};
   const handle = FirebaseMessaging.addListener("notificationActionPerformed", ({ notification }) => {
-    const data = notification.data as { type?: string; contactId?: string } | undefined;
-    if (data?.type === "contact" && data.contactId) open(data.contactId);
+    const contactId = contactIdOf(notification.data);
+    if (contactId) open(contactId);
   });
   return () => void handle.then((h) => h.remove());
+}
+
+/**
+ * Aviso recebido com o app aberto: o sistema não mostra a notificação nesse caso (Android),
+ * então o app exibe o próprio aviso.
+ */
+export function onContactNotificationInApp(show: (alert: ContactAlert) => void): () => void {
+  if (!pushAvailable) return () => {};
+  const handle = FirebaseMessaging.addListener("notificationReceived", ({ notification }) => {
+    const contactId = contactIdOf(notification.data);
+    if (contactId) show({ contactId, title: notification.title ?? "", body: notification.body ?? "" });
+  });
+  return () => void handle.then((h) => h.remove());
+}
+
+/**
+ * Dono logado: se a permissão já foi dada, registra este aparelho em silêncio (inclusive depois de
+ * sair e entrar de novo) e acompanha a renovação do token.
+ */
+export function keepOwnerDeviceRegistered(request: AuthedRequest): () => void {
+  if (!pushAvailable) return () => {};
+  void pushPermission()
+    .then((permission) => (permission === "granted" ? enablePush(request) : permission))
+    .catch(() => {});
+  return watchTokenRefresh(request);
 }
 
 /** No logout: o aparelho deixa de receber avisos desta conta. Melhor esforço. */
